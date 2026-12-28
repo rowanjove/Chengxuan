@@ -1,0 +1,25 @@
+Chengxuan (澄选)
+Copyright 2026 Chengxuan contributors
+
+The project's original code and launcher artwork are licensed under Apache-2.0.
+Market data, linked publications and third-party software retain their own terms.
+This distribution does not include a market database or grant data access rights.
+
+The Windows portable archive includes a subset of CPython 3.11.9 (see
+runtime/LICENSE.txt) and third-party packages. See THIRD_PARTY_NOTICES.txt
+and the license files shipped alongside those packages. The unused Pillow
+ImageMath module and extension are omitted from this application runtime.
+The packaged AKShare copy clears embedded request constants in unused
+providers. Its upstream MIT license and copyright notice are retained.
+
+PyBroker 2.0.4 is separately licensed by Edward West under Apache 2.0 with
+the Commons Clause. Its restriction on selling PyBroker as defined there
+applies to that component. The complete condition is reproduced in
+THIRD_PARTY_NOTICES.txt. The bundle as a whole is not Apache-only.
+
+The unmodified Python source files of certifi and tqdm are included under
+runtime/packages. Their upstream distributions are also available at
+https://pypi.org/project/certifi/2026.11.20/ and https://pypi.org/project/tqdm/4.70.2/.
+
+Portions of this software are copyright (c) The FreeType Project
+(https://freetype.org/). All rights reserved.

@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'">
+<title>澄选 · {{session}} 盘后简报</title>
+<style>
+:root{--ink:#152948;--dim:#516685;--line:#dbe5f6;--blue:#185ad2;--rust:#a43d1e}
+*{box-sizing:border-box}body{margin:0;background:#f3f6fc;color:var(--ink);font:14px/1.65 "Microsoft YaHei UI","Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:1160px;margin:auto;padding:0 32px 54px}header,.line,.tools,.spread{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+header{padding:26px 0 20px;border-bottom:2px solid #1b3c70}h1,h2,p{margin:0}h1{font-size:25px;letter-spacing:1px}h2{font-size:18px}small,.soft,footer{color:var(--dim);font-size:13px}
+.logo{display:inline-block;vertical-align:middle;margin-right:12px;width:37px;height:37px;background:var(--ink);border-radius:9px;padding:8px}
+.logo svg{stroke:#90c2ff;stroke-width:2.5;fill:none}header b{font:600 16px Consolas;letter-spacing:1px}
+.status{padding:14px 0;color:var(--blue);font-weight:600}.dot{display:inline-block;background:currentColor;width:8px;height:8px;border-radius:50%;margin-right:8px}
+.warn{color:var(--rust)}.grid{display:grid;grid-template-columns:1.85fr 1fr;gap:15px}.box{background:white;border:1px solid var(--line);border-radius:13px;padding:20px 22px}
+.cash{background:#15376b;color:white;border:none}.cash small,.cash .soft{color:#becfec}.num{font:600 29px/1.6 Consolas;margin:3px 0 5px}
+h2 i{font:14px Consolas;color:var(--blue);margin-right:10px}section{margin:18px 0}.chip,em{font:600 12px/1.6 "Microsoft YaHei";padding:3px 9px;background:#eaf1fc;color:#20488b;border-radius:5px;display:inline-block}
+em{background:#fff1db;color:#904815}.flag{background:#fbe8df;color:#933811}.good{background:#d9eaff;color:#1746a8}
+h3{margin:13px 0 4px;font-size:15px}.todo{border-left:3px solid #cd693f;padding-left:13px;margin-top:14px}.empty{padding:14px 0 4px;color:var(--dim)}
+.tools{margin-top:25px}select,input,button{border:1px solid #cbd7ed;background:white;color:var(--ink);font:inherit;border-radius:7px;padding:7px 10px}button,summary,select{cursor:pointer}
+input{width:170px}.tools .line{gap:6px}details{border-top:1px solid var(--line)}summary{list-style:none}summary::-webkit-details-marker{display:none}
+details>summary:after{content:"＋";color:var(--blue);font-size:16px}details[open]>summary:after{content:"−"}
+.group{padding-bottom:5px}.group>h2{margin-bottom:13px}.record summary{display:grid;align-items:center;grid-template-columns:1.5fr 1fr .8fr 1.15fr 1.4fr 20px;gap:10px;padding:13px 0}
+.record summary strong{font-size:15px}.record summary small{display:block;margin-top:2px}
+.reason{background:#f3f7ff;padding:14px 17px;margin:0 0 12px;border-radius:8px;overflow-wrap:anywhere}.reason p+p{margin-top:5px}
+a{color:var(--blue)}.aux{margin:10px 0;padding:12px 0}.aux summary{display:flex;justify-content:space-between;font-weight:600}
+table{width:100%;border-collapse:collapse;text-align:left}th,td{padding:8px;border-bottom:1px solid var(--line)}.scroll{overflow:auto;max-height:390px}footer{margin-top:24px}
+@media(max-width:790px){main{padding:0 14px 26px}.grid{grid-template-columns:1fr}.box{padding:15px}.record summary{grid-template-columns:1.2fr 1fr 1fr}.tools input{width:100%}h1{font-size:21px}.record summary strong{font-size:14px}.line{gap:6px}}
+@media print{.tools{display:none}body{background:white}details{break-inside:avoid}.cash{background:white;color:var(--ink)}}
+.watchgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,194px),1fr));gap:10px;margin-top:12px}.watchgrid button{text-align:left;min-width:0;background:#f7faff}.watchgrid strong,.watchgrid small{display:block;overflow-wrap:anywhere}.watchgrid b{font:600 20px/1.6 Arial}.watchgrid button:hover{border-color:#185ad2}.watchgrid button{padding:12px 14px}.watchgrid small{font-size:12px}
+</style>
+<main>
+<header><h1><span class="logo"><svg viewBox="0 0 24 24"><path d="M1 18 8 9l5 5 10-12M2 22h20"/></svg></span>澄选 <small> / 盘后简报</small></h1>
+<div>{% if demo %}<em>虚构演示 · 非真实持仓</em>{% elif replay %}<em>历史回放</em>{% else %}<span class="chip">本地研究</span>{% endif %}　<b>{{session}}</b></div></header>
+{% if cfg.get('late_view') %}<p class="warn">晚间补充数据 · 包含 {{cfg.cutoff}} 后收到的资料，仅供查看，不计入策略验证。</p>{% endif %}
+<div class="status spread {% if errors or (not rows and not scan) %}warn{% endif %}"><div><span class="dot"></span>{% if errors %}采集异常 · {{errors|join(' / ')}}{% elif not rows and not scan %}截止前无可用历史{% else %}自选与持仓 {{rows|length}} 只 · 其他证券 {{scan|default([])|length}} 只 · 数据不足或未纳入 {{skip|length}} 只{% endif %}</div><small>北京时间 {{cut|replace('T',' ')}}　下次复核 {{next}}</small></div>
+ {% if not demo and not replay and cfg.watch %}<section class="box" id="watchboard">
+<div class="spread"><h2>沪市自选　<small>{% if sample_watch %}示例 · {% endif %}盘后快照</small></h2><small>点名称展开详情，盘中行情请回到自选页查看。</small></div>
+<div class="watchgrid">
+{% for u in cfg.watch if u.startswith('sh') %}
+{% set x = (rows + (scan|default([])))|selectattr('uid','equalto',u)|first %}
+<button data-code="{{u}}"><strong>{{x.name if x else u}}</strong><small>{{u}} · {{x.date if x else '待更新'}}</small>
+{% if x %}<b>{{x.price}}</b>　{{x.state}}{% else %}尚无有效盘后数据{% endif %}</button>
+{% else %}<p class="empty">尚未添加沪市自选。</p>{% endfor %}
+</div></section>{% endif %}
+<div class="grid"><div class="box"><div class="spread"><h2><i>01</i>我的持仓</h2><span class="soft">对比上次 {{prior}}</span></div>
+{% for h in holds %}<div class="todo"><b>{{h.name}}　{{h.qty}} 份</b>　<em>{{h.diff}}</em><p class="warn">{{h.todo|join(' · ')}}</p>
+<small>建仓 {{h.day}}　原价 {{h.price or '未知'}}　保护线 {{h.stop or '待补'}}　最早复核 {{h.earliest}}，受停牌及可卖状态限制</small>
+{% for e in h.events %}<p>{{e.title}} {% if e.url and e.url.startswith('https://') %}<a href="{{e.url}}" rel="noreferrer">原文</a>{% endif %}</p>{% endfor %}</div>
+{% else %}<p class="empty">{% if cash is none %}未导入持仓。查看行情和添加自选不需要账户。{% else %}当前账本没有未平仓批次。{% endif %}</p>{% endfor %}
+{% for p in plans %}<p>未成交计划 {{p.uid}} · {{p.qty}} 份 · 截至 {{p.expires}} · {{ "已过期或除权，撤销重算" if p.invalid else "未核销前暂停新分配" }}</p>{% endfor %}</div>
+<div class="box cash"><small>可用现金 / CNY</small><div class="num">{{'{:,.2f}'.format(cash|float) if cash is not none else '—'}}</div>
+<div class="spread"><span>可取 {{available if cash is not none else '未知'}}</span><span>在途 {{pending}}</span></div>
+<small>通过初筛 {{eligible}} 项　{% if not eligible %}今日无新增计划{% else %}仅供人工复核{% endif %}</small></div></div>
+<div class="tools"><h2>股票与基金 <small>　点名称查看详细依据</small></h2><div class="line">
+<input id="query" placeholder="代码、名称或底层" aria-label="搜索"><select id="market" aria-label="市场"><option value="sh" {% if not demo and not replay %}selected{% endif %}>沪市主板及 ETF</option><option value="" {% if demo or replay %}selected{% endif %}>{{'本页全部' if cfg.sh_only else '全部市场'}}</option>{% for b in stats %}<option>{{b}}</option>{% endfor %}</select>
+<select id="state" aria-label="状态"><option value="">全部状态</option>{% for s in ['观察','已确认','失效','暂停','具备条件','待复核'] %}<option>{{s}}</option>{% endfor %}</select><button id="reset">重置</button></div></div>
+{% if routes %}{% for asset,paths in routes.items() %}<details class="aux"><summary>{{asset}}　同底层产品对照 · {{'存在初筛方案' if paths|selectattr('qty')|list else '均未通过，暂不新增'}}</summary>
+{% for p in paths %}<div class="reason"><strong>{{p.name}}　{{p.uid}} · {{p.state}}</strong><p>{{p.notes|join(' · ')}}</p><p class="warn">{{p.gates|join(' / ') if p.gates else '通过初筛，见下方产品明细'}}</p></div>{% endfor %}</details>{% endfor %}{% endif %}
+{% for kind,title in [('stock','个股'),('etf','场内 ETF'),('otc','场外替代')] if not cfg.sh_only or kind != 'otc' %}
+<section class="box group"><h2><i>0{{loop.index+1}}</i>{{title}}　<small class="count"></small></h2>
+{% for x in rows if x.kind==kind %}
+<details class="record" data-uid="{{x.uid}}" data-market="{{x.board}}" data-state="{{x.state}} {{'具备条件' if x.qty else '待复核'}}" data-name="{{x.uid}} {{x.name}} {{x.asset}}">
+<summary><span><strong>{{x.name}}</strong><small>{{x.uid}} · {{x.board}}</small></span><span>{{x.track}}<small>{{x.state}} · {{x.diff}}</small></span>
+<span>{{'%.4f'|format(x.price)}}<small>{{x.date}}</small></span>
+<span>{% if x.qty %}<b class="chip good">{{x.qty}} {{'元' if kind=='otc' else '股 / 份'}}</b><small>排序 {{x.score}} · 人工核单</small>{% else %}<em>{{'待复核' if x.state=='已确认' else '研究观察'}}</em><small>{{x.gates[0]}}</small>{% endif %}</span>
+<span>保护参考 {{(x.stop|round(3)) if x.stop and x.stop>0 else '待核'}}<small>仅至 {{x.expires}}</small></span></summary>
+<div class="reason"><p><b>底层</b>　{{x.asset}} · {{x.sector}} · {{x.fx}} · {{x.mapping}}　{{x.why}}</p>
+{% if x.notes %}<p>{{x.notes|join(' · ')}}</p>{% endif %}
+<p class="warn">{{x.gates|join(' / ') if x.gates else '次日人工核对权限、费用和风险后再作决定'}} </p>
+<p>放弃条件　跌破保护参考、跳空超预算、停牌、规则变化或次日未成交。{% if x.qty %}估算双边费用 {{x.cost}} · 计划损失 {{x.loss}} 元，跳空或延迟可能超出。{% endif %}</p>
+{% if x.kind=='etf' %}<p>{% if not x.through %}穿透持仓未知，按行业代理。{% endif %}{% if x.board=='跨境ETF' %}下单前复核同刻人民币价格 ÷ 有效参考值 − 1，达到 {{'%.2f'|format(cfg.premium_block*100)}}% 或参考失效即放弃。{% endif %}</p>{% endif %}
+{% if x.kind=='otc' %}<p>按申请对应未知净值确认，参考净值不可用于限价。到账前不得复用资金。</p>{% else %}<p>规则参考　最少 {{x.rule.first}} · 递增 {{x.rule.step}} · 价差 {{x.rule.tick}} · T+{{x.rule.tplus}}</p>{% endif %}
+{% for e in x.events %}<p>{{e.day}} · {{e.title}} · {{e.state}} {% if e.url and e.url.startswith('https://') %}<a href="{{e.url}}" rel="noreferrer">核对公告</a>{% endif %}</p>{% endfor %}
+<small>{{x.source}} · 首次观测 {{x.seen}} · 事件缺失不代表安全</small></div></details>
+{% endfor %}<p class="empty" hidden>当前筛选没有匹配产品。</p></section>{% endfor %}
+{% if scan %}<section class="box"><div class="spread"><h2>{{'主板股票与 ETF' if cfg.sh_only else '全市场研究池'}}　<small id="researchCount"></small></h2><div class="line"><button id="back">上一页</button><span id="page"></span><button id="more">下一页</button></div></div>
+<p class="soft">共 {{scan|length}} 项，技术触发 {{scan|selectattr('state','equalto','已确认')|list|length}} 项。按上方条件筛选，点开查看依据。未完成产品与风险核验，不分配资金。</p>
+<div id="research"></div></section>{% endif %}
+{% if funds %}<details class="aux"><summary>场外 C 类筛选清单　{{funds|length}} 项</summary>
+<p>按公开分类和份额名称初筛，仅供排查。显示净值日、单位净值、限购观察日、平台状态及额度（元）。未核实渠道、费用和历史，不生成申购计划。使用上方搜索，最多显示前 100 条。</p>
+<div class="scroll"><table id="fundList"></table></div></details>{% endif %}
+<details class="aux"><summary>数据覆盖与未通过原因　{{skip|length}} 项</summary>
+<div class="scroll"><table><tr><th>市场</th><th>档案</th><th>有数据</th><th>可计算</th></tr>{% for b,s in stats.items() %}<tr><td>{{b}}</td><td>{{s.get('档案',0)}}</td><td>{{s.get('有数据',0)}}</td><td>{{s.get('可计算',0)}}</td></tr>{% endfor %}</table><table id="excluded"></table></div></details>
+<footer>离线简报 · 原始价以人民币计 · 研究参数未经样本外确认 · 不连接券商，不监控盘中成交<br>版本 {{version}} / {{hash}}　快照 {{run}} · 数据版本 {{wm}}　{{'合成数据' if demo else '研究范围依赖已导入档案，非完整历史市场'}}</footer>
+</main><script>
+const q=document.querySelector('#query'),m=document.querySelector('#market'),s=document.querySelector('#state'),list={{skip|tojson}};
+const pool={{scan|default([])|tojson}}, byId=id=>document.getElementById(id);
+const funds={{funds|default([])|tojson}};
+let page=0, selected=[];
+function show(){
+ if(!pool.length)return;
+ const box=byId('research'),pages=Math.max(1,Math.ceil(selected.length/24));
+ byId('back').disabled=page===0;byId('more').disabled=page>=pages-1;
+ byId('researchCount').textContent=selected.length+' 项匹配';byId('page').textContent=(page+1)+' / '+pages;
+ box.replaceChildren();
+ for(const x of selected.slice(page*24,page*24+24)){
+   const item=document.createElement('details'),header=document.createElement('summary'),body=document.createElement('div');
+   item.className='record';body.className='reason';
+   for(const label of [x.name+' '+x.uid,x.board,x.price,x.track+' · '+x.state,x.diff]){
+      const a=document.createElement('span');a.textContent=label;header.append(a);
+   }
+   body.textContent=[x.date,x.rows+' 根日线',x.basis,'20 日成交额中位数 '+x.liq+' 元',x.why,x.reason,'仅研究，下一交易日复核'].join(' · ');
+   item.append(header,body);box.append(item);
+ }
+}
+if(pool.length){byId('back').onclick=()=>{page--;show()};byId('more').onclick=()=>{page++;show()}}
+function marketMatch(uid,board){return !m.value||(m.value==='sh'?uid.startsWith('sh'):board===m.value)}
+function filter(){
+ const term=q.value.trim().toLowerCase();
+ selected=pool.filter(x=>marketMatch(x.uid,x.board)&&(!s.value||s.value==='待复核'||s.value===x.state)&&(x.uid+x.name).toLowerCase().includes(term));
+ page=0;show();
+ document.querySelectorAll('.group').forEach(g=>{
+ let n=0;g.querySelectorAll('.record').forEach(r=>{r.hidden=!(r.dataset.name.toLowerCase().includes(term)&&marketMatch(r.dataset.uid,r.dataset.market)&&r.dataset.state.includes(s.value));if(!r.hidden)n++});
+ g.querySelector('.count').textContent=n+' 项';g.querySelector('.empty').hidden=n>0;
+ });
+ const t=document.querySelector('#excluded');t.replaceChildren();
+ if(funds.length){const table=byId('fundList');table.replaceChildren();for(const row of funds.filter(a=>marketMatch(a[0],a[2])&&a.join(' ').toLowerCase().includes(term)).slice(0,100)){const tr=table.insertRow();for(const value of row)tr.insertCell().textContent=value}}
+ for(let a of list.filter(a=>marketMatch(a[0],a[2])&&a.join(' ').toLowerCase().includes(term))){let tr=t.insertRow();for(let x of a)tr.insertCell().textContent=x}
+}
+for(let el of [q,m,s])el.oninput=filter;
+document.querySelector('#reset').onclick=()=>{q.value=s.value='';m.value=m.querySelector('option[selected]').value;filter()};filter();
+document.querySelectorAll('[data-code]').forEach(b=>b.onclick=()=>{
+ q.value=b.dataset.code;m.value='sh';s.value='';filter();
+ const found=document.querySelector('.group .record:not([hidden]),#research .record');
+ if(found){found.open=true;found.scrollIntoView({block:'center'})}
+ else document.querySelector('.tools').scrollIntoView({block:'center'})
+});
+</script></html>

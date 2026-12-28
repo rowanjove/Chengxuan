@@ -1,0 +1,9 @@
+{
+  "cutoff":"21:00", "permissions":[], "fees_confirmed":false, "watch":["sh600519","sz000001","sz300750","sh688981","bj920001","sh510300","sh513500","of012870","of005658"],
+  "stock_rate":0.00025,"stock_min":5,"fund_rate":0.00015,"fund_min":1,"included_transfer":false,"dividend_tax":true,
+  "slippage":0.0005,"half_spread":0.0002,"premium_warn":0.015,"premium_block":0.02,
+  "risk":0.005,"total_risk":0.025,"stock_cap":0.10,"industry_cap":0.20,"stocks_cap":0.45,
+  "etf_cap":0.30,"funds_cap":0.65,"group_cap":0.30,"max_positions":6,"participation":0.001,
+  "min_amount":20000000,"vol_floor":0.012,"otc_amount":1000,"history_start":"2022-01-01",
+  "capital":2000000,"backfill_batch":8,"cooldown":5,"atr_k":3,"box_net":0.06,"cost_floor":0.004
+}

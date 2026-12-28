@@ -1,0 +1,7 @@
+id,day,uid,op,qty,price,amount,fee,sellable,available,track,stop,expires,target
+demo01,2026-12-15,CNY,deposit,,,50000,,,,,,,
+demo02,2026-12-16,sh510300,holding,100,4,,,2026-12-16,,A,3.7,,
+demo03,2026-12-17,sh510300,buy,100,4,,1,2026-12-18,,A,3.7,,
+demo04,2026-12-18,sh510300,sell,100,4.1,,1,,2026-12-21,,,,
+demo05,2026-12-18,CNY,transit,,,3000,,,2026-12-28,,,,
+demo06,2026-12-18,sh510300,plan,100,3.7,,,,,A,3.5,2026-12-21,

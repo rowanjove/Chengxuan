@@ -1,0 +1,4 @@
+* text=auto eol=lf
+*.png binary
+*.csv text eol=crlf
+THIRD_PARTY_NOTICES.txt whitespace=-trailing-space conflict-marker-size=32

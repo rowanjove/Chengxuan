@@ -1,0 +1,7 @@
+kind,uid,day,tag,published,source,json
+bar,EX,2026-06-01,,2026-06-01T16:00:00,虚构行情,"{""open"":10,""high"":11,""low"":9,""close"":10,""volume"":1000,""amount"":10000}"
+action,EX,2026-06-02,,2026-05-28T13:00:00,虚构公告,"{""cash"":0.2,""ratio"":1}"
+event,EX,2026-03-31,Q1,2026-04-28T19:10:00,虚构公告,"{""title"":""一季报"",""category"":""定期报告"",""state"":""待复核"",""url"":""""}"
+reference,EX,2026-06-01,,2026-06-01T15:00:00,虚构估值,"{""value"":10,""asof"":""2026-06-01T15:00:00"",""basis"":""IOPV"",""currency"":""CNY"",""verified"":true}"
+review,EX,2026-06-01,,2026-06-01T18:00:00,虚构复核,"{""complete"":true,""status"":""正常""}"
+rule,EX,2026-06-01,,2026-06-01T18:00:00,虚构规则,"{""verified"":true,""open"":true,""end"":""2026-06-02"",""values"":{""first"":100,""step"":100,""tick"":0.01,""pct"":0.1,""tplus"":1}}"
