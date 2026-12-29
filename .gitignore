@@ -1,6 +1,11 @@
 # Only release inputs belong in this repository.
 /*
 !/.gitignore
+!/.github/
+/.github/*
+!/.github/workflows/
+/.github/workflows/*
+!/.github/workflows/ci.yml
 !/.gitattributes
 !/README.md
 !/README_EN.md
